@@ -175,18 +175,30 @@ export class PosLayoutComponent implements OnInit, OnDestroy {
   }
 
   getPortDisplayName(port: SerialPort): string {
-    const parts: string[] = [];
-    if (port.manufacturer) {
-      parts.push(port.manufacturer);
+    // Get a friendly port identifier (COM3 on Windows, short path on Unix)
+    const portId = this.getShortPortId(port.path);
+
+    if (port.manufacturer || port.serialNumber) {
+      const details = [port.manufacturer, port.serialNumber].filter(Boolean).join(' - ');
+      return `${portId} (${details})`;
     }
-    if (port.serialNumber) {
-      parts.push(port.serialNumber);
+    return portId;
+  }
+
+  getShortPortId(path: string): string {
+    if (!path) return 'Unknown';
+    // Windows COM ports - already short
+    if (path.toUpperCase().startsWith('COM')) {
+      return path.toUpperCase();
     }
-    return parts.length > 0 ? parts.join(' - ') : port.path;
+    // Unix paths - extract the last part
+    const parts = path.split('/');
+    return parts[parts.length - 1] || path;
   }
 
   getFilteredPorts(): SerialPort[] {
-    return this.serialPorts.filter(port => port.serialNumber);
+    // Show all ports, not just those with serial numbers
+    return this.serialPorts;
   }
 
   openConnectionSettings(): void {

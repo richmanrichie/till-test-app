@@ -208,15 +208,36 @@ export class WebSocketService implements OnDestroy {
     // Handle serial port list
     if (command === 'getSerialPort') {
       const portElements = xml.querySelectorAll('ports');
-      const ports: SerialPort[] = Array.from(portElements).map(portEl => ({
-        path: portEl.querySelector('path')?.textContent || '',
-        manufacturer: portEl.querySelector('manufacturer')?.textContent || undefined,
-        serialNumber: portEl.querySelector('serialNumber')?.textContent || undefined,
-        pnpId: portEl.querySelector('pnpId')?.textContent || undefined,
-        locationId: portEl.querySelector('locationId')?.textContent || undefined,
-        vendorId: portEl.querySelector('vendorId')?.textContent || undefined,
-        productId: portEl.querySelector('productId')?.textContent || undefined,
-      }));
+      const ports: SerialPort[] = Array.from(portElements).map(portEl => {
+        // Check if port element has nested properties or is just a simple string value
+        const hasNestedPath = portEl.querySelector('path');
+
+        if (hasNestedPath) {
+          // Format: <ports><path>COM3</path><manufacturer>...</manufacturer></ports>
+          return {
+            path: portEl.querySelector('path')?.textContent || '',
+            manufacturer: portEl.querySelector('manufacturer')?.textContent || undefined,
+            serialNumber: portEl.querySelector('serialNumber')?.textContent || undefined,
+            pnpId: portEl.querySelector('pnpId')?.textContent || undefined,
+            locationId: portEl.querySelector('locationId')?.textContent || undefined,
+            vendorId: portEl.querySelector('vendorId')?.textContent || undefined,
+            productId: portEl.querySelector('productId')?.textContent || undefined,
+          };
+        } else {
+          // Simple format: <ports>COM3</ports>
+          const portName = portEl.textContent?.trim() || '';
+          return {
+            path: portName,
+            manufacturer: undefined,
+            serialNumber: undefined,
+            pnpId: undefined,
+            locationId: undefined,
+            vendorId: undefined,
+            productId: undefined,
+          };
+        }
+      }).filter(port => port.path); // Filter out empty ports
+
       this.serialPorts.next(ports);
     } else if (command === 'portSelected') {
       const port = xml.querySelector('port')?.textContent;
