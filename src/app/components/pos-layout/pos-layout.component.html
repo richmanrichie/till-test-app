@@ -1,0 +1,107 @@
+<div class="pos-layout">
+  <header class="pos-header">
+    <div class="pos-header__brand">
+      <img
+        class="pos-header__logo"
+        src="https://www.interswitchgroup.com/assets/images/home/interswitch_logo.svg"
+        alt="Interswitch"
+        onerror="this.style.display='none'"
+      />
+      <h1 class="pos-header__title">Interswitch POS</h1>
+    </div>
+    <div class="pos-header__status">
+      <button class="settings-btn" (click)="openConnectionSettings()" title="Connection Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+      <div class="port-selector">
+        <button class="port-selector__toggle" (click)="togglePortSelector()" [disabled]="connectionStatus !== 'connected'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+            <path d="M6 3v12M6 21v-2M18 3v2M18 21V9M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+          </svg>
+          <span class="port-selector__label">{{ getSelectedPortDisplay() }}</span>
+          <svg class="port-selector__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+        @if (showPortSelector) {
+          <div class="port-selector__dropdown">
+            <div class="port-selector__header">
+              <span>Serial Ports</span>
+              <button class="port-selector__refresh" (click)="refreshPorts()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                  <path d="M23 4v6h-6M1 20v-6h6"/>
+                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                </svg>
+              </button>
+            </div>
+            @if (getFilteredPorts().length === 0) {
+              <div class="port-selector__empty">No ports available</div>
+            } @else {
+              <ul class="port-selector__list">
+                @for (port of getFilteredPorts(); track port.path) {
+                  <li>
+                    <button
+                      class="port-selector__item"
+                      [class.port-selector__item--active]="port.path === selectedPort"
+                      (click)="onSelectPort(port.path)"
+                    >
+                      <span class="port-selector__path">{{ getPortDisplayName(port) }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
+      </div>
+      <span class="connection-status" [class]="getConnectionStatusClass()">
+        <span class="connection-dot"></span>
+        {{ getConnectionStatusText() }}
+      </span>
+      <span class="pos-header__time">{{ currentTime | date:'HH:mm' }}</span>
+    </div>
+  </header>
+
+  <main class="pos-main">
+    <section class="pos-products card">
+      <app-product-list></app-product-list>
+    </section>
+
+    <section class="pos-cart card">
+      <app-cart (checkout)="onCheckout()"></app-cart>
+    </section>
+  </main>
+
+  @if (showPaymentSelector) {
+    <app-payment-option-selector
+      [selectedOption]="selectedPaymentOption"
+      (optionSelected)="onPaymentOptionSelected($event)"
+      (proceed)="onProceedWithPayment($event)"
+      (cancel)="onCancelPaymentSelection()"
+    ></app-payment-option-selector>
+  }
+
+  @if (showCheckout) {
+    <app-checkout
+      (close)="onCloseCheckout()"
+      (showReceipt)="onShowReceipt($event)"
+    ></app-checkout>
+  }
+
+  @if (showReceipt && currentReceipt) {
+    <app-receipt
+      [transaction]="currentReceipt"
+      (close)="onCloseReceipt()"
+      (print)="onPrintReceipt()"
+    ></app-receipt>
+  }
+
+  @if (showConnectionSettings) {
+    <app-connection-settings
+      (close)="closeConnectionSettings()"
+    ></app-connection-settings>
+  }
+</div>

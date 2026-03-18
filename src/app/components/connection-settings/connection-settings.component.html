@@ -1,0 +1,91 @@
+<div class="settings-overlay" (click)="onClose()">
+  <div class="settings-modal" (click)="$event.stopPropagation()">
+    <div class="settings-header">
+      <h2>Connection Settings</h2>
+      <button class="close-btn" (click)="onClose()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="settings-body">
+      <!-- Connection Type Selector -->
+      <div class="form-group">
+        <label class="form-label">Connection Type</label>
+        <div class="connection-type-selector">
+          <button
+            class="type-option"
+            [class.type-option--active]="connectionType === 'websocket'"
+            (click)="onConnectionTypeChange('websocket')"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+              <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+              <circle cx="12" cy="20" r="1"/>
+            </svg>
+            <span>WebSocket</span>
+          </button>
+          <button
+            class="type-option"
+            [class.type-option--active]="connectionType === 'serial'"
+            (click)="onConnectionTypeChange('serial')"
+            disabled
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 3v12M6 21v-2M18 3v2M18 21V9M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+            </svg>
+            <span>Serial (Coming Soon)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- WebSocket Configuration -->
+      @if (connectionType === 'websocket') {
+        <div class="form-group">
+          <label class="form-label" for="wsUrl">WebSocket URL</label>
+          <div class="input-group">
+            <input
+              type="text"
+              id="wsUrl"
+              class="form-input"
+              [(ngModel)]="wsUrl"
+              [placeholder]="defaultWsUrl"
+            />
+            <button class="btn btn-icon" (click)="onReset()" title="Reset to default">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+          </div>
+          <span class="form-hint">Default: {{ defaultWsUrl }}</span>
+        </div>
+
+        <!-- Connection Status -->
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <div class="status-indicator" [class]="getStatusClass()">
+            <span class="status-dot"></span>
+            <span class="status-text">{{ getStatusText() }}</span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="settings-footer">
+      <button class="btn btn-outline" (click)="onClose()">Cancel</button>
+      <button class="btn btn-secondary" (click)="onTestConnection()" [disabled]="isSaving">
+        @if (isSaving && connectionStatus === 'connecting') {
+          <span class="spinner-small"></span>
+        }
+        Test Connection
+      </button>
+      <button class="btn btn-primary" (click)="onSave()" [disabled]="isSaving || !wsUrl">
+        Save & Connect
+      </button>
+    </div>
+  </div>
+</div>

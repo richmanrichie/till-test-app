@@ -1,0 +1,105 @@
+<div class="receipt-overlay">
+  <div class="receipt-modal">
+    <div class="receipt-paper">
+      <div class="receipt__header">
+        <h1 class="receipt__store-name">TillApp Store</h1>
+        <p class="receipt__store-info">123 Main Street, City</p>
+        <p class="receipt__store-info">Tel: (555) 123-4567</p>
+      </div>
+
+      <div class="receipt__divider">
+        <span class="receipt__divider-text">SALES RECEIPT</span>
+      </div>
+
+      <div class="receipt__meta">
+        <div class="meta-row">
+          <span class="label">Date:</span>
+          <span class="value">{{ formatDate(transaction.completedAt || transaction.createdAt) }}</span>
+        </div>
+        <div class="meta-row">
+          <span class="label">Trans #:</span>
+          <span class="value">{{ transaction.id.substring(0, 8).toUpperCase() }}</span>
+        </div>
+        @if (transaction.paymentResponse?.approvalCode) {
+          <div class="meta-row">
+            <span class="label">Auth:</span>
+            <span class="value">{{ transaction.paymentResponse?.approvalCode }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="receipt__line"></div>
+
+      <div class="receipt__items">
+        <div class="items-header">
+          <span class="col-item">Item</span>
+          <span class="col-qty">Qty</span>
+          <span class="col-price">Price</span>
+          <span class="col-total">Total</span>
+        </div>
+        @for (item of transaction.items; track item.productId) {
+          <div class="item-row">
+            <span class="col-item">{{ item.name }}</span>
+            <span class="col-qty">{{ item.quantity }}</span>
+            <span class="col-price">₦{{ item.price.toFixed(2) }}</span>
+            <span class="col-total">₦{{ item.subtotal.toFixed(2) }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="receipt__line"></div>
+
+      <div class="receipt__totals">
+        <div class="total-row">
+          <span class="label">Subtotal</span>
+          <span class="value">₦{{ transaction.totalAmount.toFixed(2) }}</span>
+        </div>
+        <div class="total-row">
+          <span class="label">Tax (0%)</span>
+          <span class="value">₦0.00</span>
+        </div>
+        <div class="total-row total-row--grand">
+          <span class="label">TOTAL</span>
+          <span class="value">₦{{ transaction.totalAmount.toFixed(2) }}</span>
+        </div>
+      </div>
+
+      <div class="receipt__line"></div>
+
+      <div class="receipt__payment">
+        <div class="payment-row">
+          <span class="label">Payment Method:</span>
+          <span class="value">Card</span>
+        </div>
+        <div class="payment-row">
+          <span class="label">Status:</span>
+          <span class="value status-approved">APPROVED</span>
+        </div>
+      </div>
+
+      <div class="receipt__footer">
+        <p>Thank you for shopping with us!</p>
+        <p class="receipt__barcode">|||| |||| |||| |||| |||| ||||</p>
+        <p class="receipt__small">Keep this receipt for your records</p>
+      </div>
+    </div>
+
+    <div class="receipt__actions">
+      <button class="btn btn-outline" (click)="onClose()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+        Close
+      </button>
+      <button class="btn btn-primary" (click)="onPrint()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="6 9 6 2 18 2 18 9"/>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+          <rect x="6" y="14" width="12" height="8"/>
+        </svg>
+        Print Receipt
+      </button>
+    </div>
+  </div>
+</div>

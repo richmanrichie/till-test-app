@@ -1,0 +1,72 @@
+<div class="product-list">
+  <div class="product-list__header">
+    <h2 class="product-list__title">Products</h2>
+    <div class="product-list__search">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/>
+        <path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input
+        type="text"
+        placeholder="Search products..."
+        [value]="searchQuery"
+        (input)="onSearchInput($event)"
+        class="search-input"
+      />
+    </div>
+  </div>
+
+  <div class="product-list__categories">
+    @for (category of categories; track category) {
+      <button
+        class="category-btn"
+        [class.category-btn--active]="selectedCategory === category"
+        (click)="selectCategory(category)"
+      >
+        {{ category }}
+      </button>
+    }
+  </div>
+
+  <div class="product-list__grid">
+    @for (product of filteredProducts; track trackByProductId($index, product)) {
+      <button
+        class="product-card"
+        [class.product-card--out-of-stock]="!product.inStock"
+        (click)="addToCart(product)"
+        [disabled]="!product.inStock"
+      >
+        @if (product.image) {
+          <div class="product-card__image">
+            <img [src]="product.image" [alt]="product.name" loading="lazy" />
+          </div>
+        } @else {
+          <div class="product-card__image product-card__image--placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </div>
+        }
+        <div class="product-card__info">
+          <div class="product-card__category">{{ product.category }}</div>
+          <div class="product-card__name">{{ product.name }}</div>
+          <div class="product-card__price">₦{{ product.price.toFixed(2) }}</div>
+        </div>
+        @if (!product.inStock) {
+          <div class="product-card__badge">Out of Stock</div>
+        }
+      </button>
+    }
+  </div>
+
+  @if (filteredProducts.length === 0) {
+    <div class="product-list__empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+      </svg>
+      <p>No products found</p>
+    </div>
+  }
+</div>
